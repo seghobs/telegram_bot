@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Telegram Web Manager{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center -mt-16">
+    <div class="w-full max-w-md">
+        <!-- Card -->
+        <div class="glass-card p-8 space-y-6">
+            <div class="text-center space-y-2">
+                <h2
+                    class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                    Welcome Back
+                </h2>
+                <p class="text-gray-400">Connect your Telegram account</p>
+            </div>
+
+            <!-- Step 1: API Credentials -->
+            <div id="step-credentials" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">API ID</label>
+                    <input type="number" id="api_id" class="input-field" placeholder="Enter API ID" required>
+                    <p class="text-xs text-gray-500 mt-1">Get from <a href="https://my.telegram.org" target="_blank"
+                            class="text-purple-400 hover:underline">my.telegram.org</a></p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">API Hash</label>
+                    <input type="text" id="api_hash" class="input-field" placeholder="Enter API Hash" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
+                    <input type="tel" id="phone" class="input-field" placeholder="+905xxxxxxxxx" required>
+                </div>
+
+                <button onclick="sendCode()" class="btn-primary w-full">
+                    Send Code
+                </button>
+            </div>
+
+            <!-- Step 2: SMS Code -->
+            <div id="step-code" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">SMS Code</label>
+                    <input type="text" id="code" class="input-field" placeholder="12345" required>
+                </div>
+
+                <button onclick="verifyCode()" class="btn-primary w-full">
+                    Verify Code
+                </button>
+
+                <button onclick="backToCredentials()" class="btn-secondary w-full">
+                    Back
+                </button>
+            </div>
+
+            <!-- Step 3: 2FA Password -->
+            <div id="step-2fa" class="space-y-4 hidden">
+                <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+                    <p class="text-sm text-yellow-300">🔐 Two-Factor Authentication enabled</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">2FA Password</label>
+                    <input type="password" id="password" class="input-field" placeholder="Enter your 2FA password"
+                        required>
+                </div>
+
+                <button onclick="verify2FA()" class="btn-primary w-full">
+                    Login
+                </button>
+
+                <button onclick="backToCode()" class="btn-secondary w-full">
+                    Back
+                </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loading" class="hidden text-center py-4">
+                <div class="spinner"></div>
+                <p class="text-gray-400 mt-2">Processing...</p>
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="text-center mt-6 text-sm text-gray-500">
+            <p>🔒 Your credentials are never stored without encryption</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentStep = 'credentials';
+
+    function sendCode() {
+        const api_id = document.getElementById('api_id').value;
+        const api_hash = document.getElementById('api_hash').value;
+        const phone = document.getElementById('phone').value;
+
+        if (!api_id || !api_hash || !phone) {
+            showToast('Please fill all fields', 'error');
+            return;
+        }
+
+        showLoading(true);
+
+        fetch('/api/send-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ api_id, api_hash, phone })
+        })
+            .then(res => res.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showToast('Code sent to your Telegram!', 'success');
+                    showStep('code');
+                } else {
+                    showToast(data.error || 'Failed to send code', 'error');
+                }
+            })
+            .catch(err => {
+                showLoading(false);
+                showToast('Network error', 'error');
+            });
+    }
+
+    function verifyCode() {
+        const code = document.getElementById('code').value;
+
+        if (!code) {
+            showToast('Please enter the code', 'error');
+            return;
+        }
+
+        showLoading(true);
+
+        fetch('/api/verify-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code })
+        })
+            .then(res => res.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showToast('Login successful!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1000);
+                } else if (data.requires_2fa) {
+                    showToast('2FA required', 'info');
+                    showStep('2fa');
+                } else {
+                    showToast(data.error || 'Verification failed', 'error');
+                }
+            })
+            .catch(err => {
+                showLoading(false);
+                showToast('Network error', 'error');
+            });
+    }
+
+    function verify2FA() {
+        const password = document.getElementById('password').value;
+
+        if (!password) {
+            showToast('Please enter your 2FA password', 'error');
+            return;
+        }
+
+        showLoading(true);
+
+        fetch('/api/verify-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: '', password })
+        })
+            .then(res => res.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showToast('Login successful!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1000);
+                } else {
+                    showToast(data.error || 'Authentication failed', 'error');
+                }
+            })
+            .catch(err => {
+                showLoading(false);
+                showToast('Network error', 'error');
+            });
+    }
+
+    function showStep(step) {
+        document.getElementById('step-credentials').classList.add('hidden');
+        document.getElementById('step-code').classList.add('hidden');
+        document.getElementById('step-2fa').classList.add('hidden');
+        document.getElementById(`step-${step}`).classList.remove('hidden');
+        currentStep = step;
+    }
+
+    function backToCredentials() {
+        showStep('credentials');
+    }
+
+    function backToCode() {
+        showStep('code');
+    }
+
+    function showLoading(show) {
+        const loading = document.getElementById('loading');
+        const steps = ['step-credentials', 'step-code', 'step-2fa'];
+
+        if (show) {
+            steps.forEach(step => document.getElementById(step).classList.add('hidden'));
+            loading.classList.remove('hidden');
+        } else {
+            loading.classList.add('hidden');
+            document.getElementById(`step-${currentStep}`).classList.remove('hidden');
+        }
+    }
+</script>
+{% endblock %}

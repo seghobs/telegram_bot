@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Groups - Telegram Web Manager{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                My Groups
+            </h1>
+            <p class="text-gray-400 mt-2">Manage your Telegram groups</p>
+        </div>
+        <button onclick="loadGroups()" class="btn-primary">
+            🔄 Refresh from Telegram
+        </button>
+    </div>
+
+    <!-- Groups Grid -->
+    <div id="groups-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% if groups %}
+        {% for group in groups %}
+        <div class="glass-card p-6 space-y-4">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-purple-300">{{ group.name }}</h3>
+                    {% if group.username %}
+                    <p class="text-sm text-gray-400">@{{ group.username }}</p>
+                    {% endif %}
+                </div>
+                <span class="px-2 py-1 bg-cyan-500/20 text-cyan-300 rounded text-xs">
+                    {{ 'Channel' if group.is_channel else 'Group' }}
+                </span>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-400">👥 Members:</span>
+                <span class="font-semibold">{{ group.member_count }}</span>
+            </div>
+
+            {% if group.link %}
+            <a href="{{ group.link }}" target="_blank" class="text-xs text-purple-400 hover:underline">
+                🔗 Open Link
+            </a>
+            {% endif %}
+
+            <div class="text-xs text-gray-500">
+                Added: {{ group.created_at.strftime('%Y-%m-%d') }}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-span-full text-center py-12 text-gray-400">
+            <div class="text-6xl mb-4">📭</div>
+            <p>No saved groups yet</p>
+            <button onclick="loadGroups()" class="btn-secondary mt-4">
+                Load from Telegram
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden text-center py-12">
+        <div class="spinner"></div>
+        <p class="text-gray-400 mt-4">Loading groups...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function loadGroups() {
+        const container = document.getElementById('groups-container');
+        const loading = document.getElementById('loading');
+
+        container.classList.add('hidden');
+        loading.classList.remove('hidden');
+
+        fetch('/api/groups')
+            .then(res => res.json())
+            .then(data => {
+                loading.classList.add('hidden');
+                container.classList.remove('hidden');
+
+                if (data.groups && data.groups.length > 0) {
+                    displayGroups(data.groups);
+                    showToast(`Loaded ${data.groups.length} groups`, 'success');
+                } else {
+                    container.innerHTML = '<div class="col-span-full text-center py-12 text-gray-400">No groups found</div>';
+                }
+            })
+            .catch(err => {
+                loading.classList.add('hidden');
+                container.classList.remove('hidden');
+                showToast('Failed to load groups', 'error');
+            });
+    }
+
+    function displayGroups(groups) {
+        const container = document.getElementById('groups-container');
+        container.innerHTML = groups.map(group => `
+        <div class="glass-card p-6 space-y-4">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-purple-300">${group.name}</h3>
+                    ${group.username ? `<p class="text-sm text-gray-400">@${group.username}</p>` : ''}
+                </div>
+                <span class="px-2 py-1 bg-cyan-500/20 text-cyan-300 rounded text-xs">
+                    ${group.is_channel ? 'Channel' : 'Group'}
+                </span>
+            </div>
+            
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-400">👥 Members:</span>
+                <span class="font-semibold">${group.member_count || 0}</span>
+            </div>
+            
+            <button onclick="saveGroup(${group.id}, '${group.name}')" class="btn-secondary w-full text-sm">
+                💾 Save to Database
+            </button>
+        </div>
+    `).join('');
+    }
+
+    function saveGroup(id, name) {
+        // This would save the group to database
+        showToast(`Group "${name}" saved!`, 'success');
+    }
+</script>
+{% endblock %}

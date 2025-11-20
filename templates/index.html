@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Telegram Web Manager{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center -mt-16">
+    <div class="text-center space-y-8 max-w-4xl">
+        <!-- Hero Section -->
+        <div class="space-y-4 animate-fade-in">
+            <h1
+                class="text-6xl md:text-7xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
+                Telegram Web Manager
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300">
+                Modern, Fast & Secure Member Transfer Tool
+            </p>
+        </div>
+
+        <!-- Features -->
+        <div class="grid md:grid-cols-3 gap-6 mt-12">
+            <div class="glass-card p-6 space-y-3">
+                <div class="text-4xl">⚡</div>
+                <h3 class="text-xl font-semibold text-purple-300">Lightning Fast</h3>
+                <p class="text-gray-400">High-speed member transfers with smart rate limiting</p>
+            </div>
+
+            <div class="glass-card p-6 space-y-3">
+                <div class="text-4xl">🔒</div>
+                <h3 class="text-xl font-semibold text-purple-300">Secure & Safe</h3>
+                <p class="text-gray-400">2FA support and encrypted session management</p>
+            </div>
+
+            <div class="glass-card p-6 space-y-3">
+                <div class="text-4xl">📊</div>
+                <h3 class="text-xl font-semibold text-purple-300">Real-time Analytics</h3>
+                <p class="text-gray-400">Live progress tracking and detailed reports</p>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="mt-12 space-y-4">
+            <a href="{{ url_for('login') }}" class="btn-primary inline-block px-12 py-4 text-lg">
+                🚀 Get Started
+            </a>
+            <p class="text-sm text-gray-500">
+                No installation required • Web-based • Free to use
+            </p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-8 mt-16 pt-8 border-t border-white/10">
+            <div>
+                <div class="text-3xl font-bold text-purple-400">100%</div>
+                <div class="text-sm text-gray-400">Web Based</div>
+            </div>
+            <div>
+                <div class="text-3xl font-bold text-cyan-400">2FA</div>
+                <div class="text-sm text-gray-400">Secure Login</div>
+            </div>
+            <div>
+                <div class="text-3xl font-bold text-pink-400">24/7</div>
+                <div class="text-sm text-gray-400">Available</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

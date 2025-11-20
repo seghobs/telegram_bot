@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Telegram Web Manager{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Welcome Header -->
+    <div class="text-center space-y-2">
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+            Welcome, {{ account.first_name }}! 👋
+        </h1>
+        <p class="text-gray-400">Manage your Telegram operations from here</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid md:grid-cols-4 gap-6">
+        <div class="glass-card p-6 space-y-3 hover:scale-105 transition-transform">
+            <div class="flex items-center justify-between">
+                <div class="text-3xl">📊</div>
+                <div class="text-right">
+                    <div class="text-3xl font-bold text-purple-400">{{ stats.total_operations }}</div>
+                    <div class="text-sm text-gray-400">Total Operations</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 space-y-3 hover:scale-105 transition-transform">
+            <div class="flex items-center justify-between">
+                <div class="text-3xl">✅</div>
+                <div class="text-right">
+                    <div class="text-3xl font-bold text-green-400">{{ stats.successful_operations }}</div>
+                    <div class="text-sm text-gray-400">Successful</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 space-y-3 hover:scale-105 transition-transform">
+            <div class="flex items-center justify-between">
+                <div class="text-3xl">👥</div>
+                <div class="text-right">
+                    <div class="text-3xl font-bold text-cyan-400">{{ stats.total_transferred }}</div>
+                    <div class="text-sm text-gray-400">Members Transferred</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 space-y-3 hover:scale-105 transition-transform">
+            <div class="flex items-center justify-between">
+                <div class="text-3xl">📱</div>
+                <div class="text-right">
+                    <div class="text-3xl font-bold text-pink-400">{{ stats.saved_groups }}</div>
+                    <div class="text-sm text-gray-400">Saved Groups</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="glass-card p-8">
+        <h2 class="text-2xl font-bold mb-6 text-purple-300">Quick Actions</h2>
+        <div class="grid md:grid-cols-3 gap-4">
+            <a href="{{ url_for('transfer') }}" class="action-card">
+                <div class="text-4xl mb-3">🚀</div>
+                <h3 class="text-lg font-semibold mb-2">Start Transfer</h3>
+                <p class="text-sm text-gray-400">Transfer members between groups</p>
+            </a>
+
+            <a href="{{ url_for('groups') }}" class="action-card">
+                <div class="text-4xl mb-3">📋</div>
+                <h3 class="text-lg font-semibold mb-2">Manage Groups</h3>
+                <p class="text-sm text-gray-400">View and organize your groups</p>
+            </a>
+
+            <a href="{{ url_for('history') }}" class="action-card">
+                <div class="text-4xl mb-3">📜</div>
+                <h3 class="text-lg font-semibold mb-2">View History</h3>
+                <p class="text-sm text-gray-400">Check operation logs</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Account Info -->
+    <div class="glass-card p-6">
+        <h3 class="text-xl font-semibold mb-4 text-purple-300">Account Information</h3>
+        <div class="space-y-3 text-gray-300">
+            <div class="flex items-center justify-between py-2 border-b border-white/10">
+                <span class="text-gray-400">Phone:</span>
+                <span class="font-mono">{{ account.phone }}</span>
+            </div>
+            <div class="flex items-center justify-between py-2 border-b border-white/10">
+                <span class="text-gray-400">Username:</span>
+                <span class="font-mono">@{{ account.username or 'N/A' }}</span>
+            </div>
+            <div class="flex items-center justify-between py-2 border-b border-white/10">
+                <span class="text-gray-400">Last Used:</span>
+                <span>{{ account.last_used.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+            <div class="flex items-center justify-between py-2">
+                <span class="text-gray-400">Status:</span>
+                <span class="px-3 py-1 bg-green-500/20 text-green-300 rounded-full text-sm">Active</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

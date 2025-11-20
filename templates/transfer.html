@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Transfer - Telegram Web Manager{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="text-center space-y-2">
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+            Member Transfer
+        </h1>
+        <p class="text-gray-400">Transfer members from one group to another</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Control Panel -->
+        <div class="glass-card p-6 space-y-6">
+            <h2 class="text-2xl font-semibold text-purple-300">Transfer Settings</h2>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Source Group (Link or @username)</label>
+                <input type="text" id="source_group" class="input-field"
+                    placeholder="https://t.me/sourcegroup or @sourcegroup">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Target Group (Link or @username)</label>
+                <input type="text" id="target_group" class="input-field"
+                    placeholder="https://t.me/targetgroup or @targetgroup">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Wait Time (seconds)</label>
+                <input type="number" id="wait_time" class="input-field" value="{{ default_wait }}" min="1" max="60">
+                <p class="text-xs text-gray-500 mt-1">Recommended: 3-5 seconds to avoid spam detection</p>
+            </div>
+
+            <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+                <p class="text-sm text-yellow-300">⚠️ Make sure you have admin rights in the target group!</p>
+            </div>
+
+            <button onclick="startTransfer()" id="start-btn" class="btn-primary w-full">
+                🚀 Start Transfer
+            </button>
+
+            <button onclick="stopTransfer()" id="stop-btn" class="btn-danger w-full hidden">
+                ⏹️ Stop Transfer
+            </button>
+        </div>
+
+        <!-- Progress Panel -->
+        <div class="glass-card p-6 space-y-6">
+            <h2 class="text-2xl font-semibold text-cyan-300">Progress</h2>
+
+            <!-- Stats -->
+            <div id="stats" class="grid grid-cols-2 gap-4 hidden">
+                <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-purple-400" id="stat-total">0</div>
+                    <div class="text-sm text-gray-400">Total Members</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-cyan-400" id="stat-processed">0</div>
+                    <div class="text-sm text-gray-400">Processed</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-green-400" id="stat-success">0</div>
+                    <div class="text-sm text-gray-400">Successful</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-red-400" id="stat-failed">0</div>
+                    <div class="text-sm text-gray-400">Failed</div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="progress-container" class="hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm text-gray-400">Progress</span>
+                    <span class="text-sm font-semibold text-purple-300" id="progress-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-3 overflow-hidden">
+                    <div id="progress-bar"
+                        class="h-full bg-gradient-to-r from-purple-500 to-cyan-500 transition-all duration-300"
+                        style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div id="status" class="text-center text-gray-400 py-8">
+                Ready to start...
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Logs -->
+    <div class="glass-card p-6">
+        <h2 class="text-2xl font-semibold text-purple-300 mb-4">Live Logs</h2>
+        <div id="logs" class="bg-black/30 rounded-lg p-4 h-64 overflow-y-auto font-mono text-sm space-y-1">
+            <div class="text-gray-500">Waiting for operation to start...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/transfer.js') }}"></script>
+{% endblock %}
